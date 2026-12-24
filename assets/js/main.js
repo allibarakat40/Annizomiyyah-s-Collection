@@ -2,7 +2,11 @@ const WA_NUMBER = "2349136996419";
 const WA_BASE = `https://wa.me/${WA_NUMBER}`;
 
 function waLink(message = "") {
-  return `${WA_BASE}?text=${encodeURIComponent(message)}`;
+  const text = encodeURIComponent(message).replace(
+    /[!'()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`
+  );
+  return `${WA_BASE}?text=${text}`;
 }
 
 function escapeHtml(value) {
@@ -112,10 +116,10 @@ document.querySelectorAll("form[data-wa-form]").forEach((form) => {
     });
 
     const message = lines.join("\n");
-    window.open(waLink(message), "_blank", "noopener");
-    show("ok", "Opening WhatsApp with your message… If nothing happens, use the WhatsApp button below.");
-
+    const url = waLink(message);
     const directButton = form.querySelector(".form-wa-btn");
-    if (directButton) directButton.setAttribute("href", waLink(message));
+    if (directButton) directButton.setAttribute("href", url);
+    window.location.assign(url);
+    show("ok", "Opening WhatsApp with your message… If nothing happens, use the WhatsApp button below.");
   });
 });
